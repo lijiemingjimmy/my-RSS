@@ -258,30 +258,6 @@ def _load_display_config(config_data: Dict) -> Dict:
     }
 
 
-_PROVIDER_DEFAULT_MODELS = {
-    "deepseek": "deepseek/deepseek-chat",
-    "openai": "openai/gpt-4o",
-    "gemini": "gemini/gemini-2.5-flash",
-    "anthropic": "anthropic/claude-3-5-sonnet",
-    "ollama": "ollama/llama3",
-}
-
-
-def _resolve_ai_model(ai_config: Dict) -> str:
-    """解析 AI 模型标识（优先级：AI_MODEL 环境变量 > AI_PROVIDER 环境变量 > config.yaml）"""
-    model_env = _get_env_str("AI_MODEL")
-    if model_env:
-        return model_env
-
-    provider_env = (_get_env_str("AI_PROVIDER") or "").lower()
-    if provider_env:
-        default_model = _PROVIDER_DEFAULT_MODELS.get(provider_env, f"{provider_env}/{provider_env}-chat")
-        print(f"[AI] 使用 AI_PROVIDER={provider_env!r} 自动选择模型: {default_model}")
-        return default_model
-
-    return ai_config.get("model", "")
-
-
 def _load_ai_config(config_data: Dict) -> Dict:
     """加载 AI 模型配置（LiteLLM 格式）"""
     ai_config = config_data.get("ai", {})
@@ -290,7 +266,7 @@ def _load_ai_config(config_data: Dict) -> Dict:
 
     return {
         # LiteLLM 核心配置
-        "MODEL": _resolve_ai_model(ai_config),
+        "MODEL": _get_env_str("AI_MODEL") or ai_config.get("model", ""),
         "API_KEY": _get_env_str("AI_API_KEY") or ai_config.get("api_key", ""),
         "API_BASE": _get_env_str("AI_API_BASE") or ai_config.get("api_base", ""),
 
